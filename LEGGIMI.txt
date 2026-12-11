@@ -1,0 +1,23 @@
+COSIMIK LAB - STEP 3 (schermate complete)
+
+1) COPIA I FILE
+   Estrai lo zip: dentro c'e' la cartella "Cosimik_Lab". Apri quella cartella,
+   seleziona tutto (CTRL+A), copia (CTRL+C) e incolla dentro la tua cartella
+   C:\Progetti\Cosimik_Lab, scegliendo "Sostituisci i file".
+   Il file js/config.js NON e' incluso: resta quello con i tuoi dati di Supabase.
+   I dati gia' salvati nel browser non vengono toccati.
+
+2) AVVIA L'APP
+   Nella cartella dell'app: barra dell'indirizzo di Esplora file > scrivi cmd > Invio
+   poi:  py -m http.server 8000
+   Browser: http://localhost:8000   (premi CTRL+F5 per caricare i file nuovi)
+
+3) COME SI USA
+   - Schede: crea la tua scheda (giorni + esercizi con serie, ripetizioni, recupero).
+   - Home: "Inizia: <giorno>" propone il giorno successivo a quello fatto per ultimo.
+   - Allenamento: per ogni serie scrivi ripetizioni e kg, poi premi la spunta verde.
+     Parte il timer di recupero. Se chiudi l'app l'allenamento si riprende da dove era.
+   - Termina allenamento: riepilogo con durata, volume e nuovi record.
+   - Storico: tutti gli allenamenti, con dettaglio ed eliminazione.
+   - Esercizi > Progressione: grafici del carico massimo e del volume.
+   - Impostazioni: backup (esporta/importa) e cancellazione dei dati.
