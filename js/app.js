@@ -6,6 +6,8 @@ import { handleRedirect, authRequired, isLoggedIn } from './auth.js';
 import { startSync, getState } from './sync.js';
 import { describeSync } from './syncLabels.js';
 import { registerServiceWorker, requestPersistentStorage } from './pwa.js';
+import { installCatalog } from './catalog.js';
+import { toast } from './ui.js';
 
 // Ogni schermata è un file in js/views/ che esporta render(container).
 // Il file viene caricato solo quando serve.
@@ -136,6 +138,11 @@ async function start() {
   navigate();
   registerServiceWorker();
   requestPersistentStorage();
+  // Al primo avvio con la rete scarica da solo il catalogo esteso (se manca); senza rete riprova al prossimo avvio.
+  if (navigator.onLine) {
+    installCatalog().then((n) => { if (n) toast(`Catalogo esercizi scaricato: ${n} esercizi.`, 'ok'); })
+      .catch((err) => console.warn('Catalogo non scaricato:', err.message));
+  }
   if (isLoggedIn()) startSync();
   window.addEventListener('auth-changed', () => { if (isLoggedIn()) startSync(); });
 }

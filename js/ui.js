@@ -65,3 +65,43 @@ export function exerciseOptions(exercises, selectedId = '', placeholder = 'Scegl
   }
   return html;
 }
+
+/**
+ * Rende "ricercabile" un menu di esercizi: aggiunge una casella di ricerca sopra il menu e
+ * mostra solo gli esercizi che corrispondono (necessario con centinaia di esercizi).
+ */
+export function enhanceExerciseSelect(select, exercises, placeholder = 'Scegli un esercizio…') {
+  if (!select || select.dataset.enhanced) return;
+  select.dataset.enhanced = '1';
+  const LIMIT = 120;
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.className = 'pick-search';
+  search.placeholder = 'Cerca un esercizio…';
+  search.setAttribute('aria-label', 'Cerca un esercizio');
+  search.autocomplete = 'off';
+  const hint = document.createElement('div');
+  hint.className = 'small muted pick-hint';
+  hint.hidden = true;
+  const wrap = document.createElement('div');
+  wrap.className = 'pick';
+  select.before(wrap);
+  wrap.append(search, select, hint);
+
+  const refresh = () => {
+    const q = normalize(search.value);
+    const keep = select.value;
+    let list = q ? exercises.filter((e) => normalize(`${e.name} ${e.muscleGroup} ${e.equipment}`).includes(q)) : exercises;
+    const total = list.length;
+    if (list.length > LIMIT) list = list.slice().sort(byName).slice(0, LIMIT);
+    if (keep && !list.some((e) => e.id === keep)) {
+      const sel = exercises.find((e) => e.id === keep);
+      if (sel) list = [sel, ...list];
+    }
+    select.innerHTML = exerciseOptions(list, keep, placeholder);
+    hint.hidden = total <= LIMIT;
+    hint.textContent = `Mostro ${LIMIT} esercizi su ${total}: scrivi di più per restringere la ricerca.`;
+  };
+  search.addEventListener('input', refresh);
+  refresh();
+}

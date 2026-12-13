@@ -8,6 +8,7 @@ import { getState, syncNow } from '../sync.js';
 import { describeSync } from '../syncLabels.js';
 import { buildBackup, parseBackup, previewImport, applyImport } from '../backup.js';
 import { guard, toast, go } from '../ui.js';
+import { catalogStatus, installCatalog } from '../catalog.js';
 import { appVersion, isInstalled, canInstall, promptInstall, requestPersistentStorage, storageInfo } from '../pwa.js';
 
 const NOMI = { exercises: 'esercizi personalizzati', routines: 'schede', sessions: 'allenamenti', sets: 'serie' };
@@ -38,6 +39,8 @@ export async function render(container) {
       <div id="import-preview"></div>
     </div>
 
+    <div class="card" id="catalog-card"></div>
+
     <div class="card" id="app-card"></div>
 
     <div class="card">
@@ -54,6 +57,7 @@ export async function render(container) {
     </div>`;
 
   paintAccount(root.querySelector('#account-card'));
+  paintCatalog(root.querySelector('#catalog-card'));
   paintApp(root.querySelector('#app-card'));
   wireBackup(root);
   wireWipe(root);
@@ -110,6 +114,31 @@ function paintAccount(card) {
   };
   window.addEventListener('sync-state', refresh);
   window.addEventListener('auth-changed', refresh);
+}
+
+// ---------------------------------------------------------------------------
+// Catalogo esercizi (foto e istruzioni)
+// ---------------------------------------------------------------------------
+async function paintCatalog(card) {
+  async function paint(busy = false) {
+    const st = await catalogStatus();
+    card.innerHTML = `<h2>Catalogo esercizi</h2>
+      <p>${st ? `Installato: <strong>${st.count}</strong> esercizi con foto e istruzioni.` : 'Non ancora scaricato: oltre ai tuoi 60 esercizi di serie puoi avere circa 800 esercizi con foto e istruzioni.'}</p>
+      ${st ? `<p class="small muted">Ultimo aggiornamento: ${escapeHtml(formatDateTime(st.at))}</p>` : ''}
+      <p class="small muted">Nomi e istruzioni sono in inglese. Le foto si caricano da internet quando apri un esercizio, poi restano disponibili anche offline. Fonte: free-exercise-db (pubblico dominio).</p>
+      <button class="btn ${st ? 'secondary' : ''}" id="btn-catalog" type="button" ${busy ? 'disabled' : ''}>${busy ? 'Scarico…' : st ? 'Aggiorna catalogo' : 'Scarica catalogo'}</button>`;
+    card.querySelector('#btn-catalog').addEventListener('click', guard(async () => {
+      await paint(true);
+      try {
+        const n = await installCatalog({ force: true });
+        toast(`Catalogo pronto: ${n} esercizi.`, 'ok');
+      } catch (err) {
+        toast(err.message, 'error', 6000);
+      }
+      await paint();
+    }));
+  }
+  await paint();
 }
 
 // ---------------------------------------------------------------------------

@@ -7,7 +7,8 @@ import { escapeHtml, formatDuration, formatNum, nowISO } from '../utils.js';
 import {
   DEFAULT_REST, ts, exerciseMap, getOpenSession, sessionSets, lastPerformance, sessionSummary,
 } from '../data.js';
-import { guard, toast, go, parseNumber, exerciseOptions } from '../ui.js';
+import { guard, toast, go, parseNumber, exerciseOptions, enhanceExerciseSelect } from '../ui.js';
+import { openExerciseInfo } from './exerciseInfo.js';
 import { renderStartPicker } from './startPicker.js';
 import { sessionDetailHtml } from './sessionView.js';
 
@@ -174,6 +175,7 @@ async function renderSession(root, initialSession) {
     return `
       <div class="card ex-card" data-card="${escapeHtml(item.exerciseId)}">
         <div class="ex-title"><h3>${escapeHtml(name)}</h3>
+          ${ex ? `<button class="btn small secondary info-btn" data-act="info" data-ex="${escapeHtml(item.exerciseId)}" type="button" aria-label="Informazioni, foto e video">ⓘ</button>` : ''}
           <span class="small muted" data-progress>${doneCount}/${total} serie</span></div>
         <div class="ex-last">${escapeHtml(lastText)} · recupero ${item.restSec} s</div>
         ${rows || '<p class="muted small">Nessuna serie prevista: aggiungine una.</p>'}
@@ -207,6 +209,7 @@ async function renderSession(root, initialSession) {
       <button class="btn small" data-act="rest-skip" type="button" id="rest-skip">Salta</button>
     </div>`;
 
+  enhanceExerciseSelect(root.querySelector('#extra-select'), allExercises);
   const cardsEl = root.querySelector('#cards');
   const restBar = root.querySelector('#rest-bar');
 
@@ -406,6 +409,7 @@ async function renderSession(root, initialSession) {
         await savePlan();
         return repaintCard(exId);
       }
+      case 'info': openExerciseInfo(exMap.get(exId)); return undefined;
       case 'add-exercise': {
         const select = root.querySelector('#extra-select');
         if (!select.value) { toast('Scegli prima un esercizio dall\'elenco.', 'error'); return undefined; }

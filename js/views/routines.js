@@ -2,7 +2,8 @@
 import * as db from '../db.js';
 import { uuid, escapeHtml, nowISO } from '../utils.js';
 import { DEFAULT_REST } from '../data.js';
-import { guard, toast, go, exerciseOptions, parseNumber, byName } from '../ui.js';
+import { guard, toast, go, exerciseOptions, parseNumber, byName, enhanceExerciseSelect } from '../ui.js';
+import { openExerciseInfo } from './exerciseInfo.js';
 
 export async function render(container) {
   const root = document.createElement('div');
@@ -119,6 +120,7 @@ async function renderEditor(root, idOrNew) {
               <div class="item-head">
                 <div class="grow"><span class="item-title">${escapeHtml(ex ? ex.name : 'Esercizio eliminato')}</span>
                   ${ex ? `<span class="badge">${escapeHtml(ex.muscleGroup)}</span>` : ''}</div>
+                ${ex ? '<button class="btn small secondary" data-act="item-info" type="button" aria-label="Informazioni sull\'esercizio">ⓘ</button>' : ''}
                 <button class="btn small secondary" data-act="item-up" type="button" aria-label="Sposta su">↑</button>
                 <button class="btn small secondary" data-act="item-down" type="button" aria-label="Sposta giù">↓</button>
                 <button class="btn small danger" data-act="item-del" type="button" aria-label="Rimuovi esercizio">✕</button>
@@ -145,6 +147,7 @@ async function renderEditor(root, idOrNew) {
         <button class="btn" data-act="save" type="button">Salva scheda</button>
         <a class="btn secondary" href="#/routines">Annulla</a>
       </div>`;
+    root.querySelectorAll('.add-select').forEach((sel) => enhanceExerciseSelect(sel, exercises));
     if (focusSelector) root.querySelector(focusSelector)?.focus({ preventScroll: true });
   }
 
@@ -190,6 +193,7 @@ async function renderEditor(root, idOrNew) {
       day.items.push({ exerciseId: select.value, targetSets: 3, targetReps: 10, restSec: DEFAULT_REST });
       paint(`[data-d="${di}"] .add-select`); return;
     }
+    if (act === 'item-info') { openExerciseInfo(exMap.get(day.items[ii].exerciseId)); return; }
     if (act === 'item-up') { swap(day.items, ii, ii - 1); paint(); return; }
     if (act === 'item-down') { swap(day.items, ii, ii + 1); paint(); return; }
     if (act === 'item-del') { day.items.splice(ii, 1); paint(); return; }

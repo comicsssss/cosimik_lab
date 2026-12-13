@@ -84,7 +84,19 @@ Dopo l'installazione si apre in una finestra propria e funziona anche senza rete
 - File: Impostazioni > **Esporta i dati** crea un file `.json`; **Importa da file** lo ripristina. Consigliato ogni tanto.
 - Impostazioni > *App e archiviazione* mostra se il browser protegge i dati dalla cancellazione automatica.
 
-## 8. Controllo finale
+## 8. Catalogo esercizi, foto e video
+
+Oltre ai 60 esercizi di serie, l'app può scaricare un catalogo di circa 800 esercizi con 2 foto (posizione iniziale e finale) e le istruzioni.
+
+- **Fonte**: [free-exercise-db](https://github.com/yuhonas/free-exercise-db), pubblico dominio (licenza Unlicense).
+- **Quando**: al primo avvio con internet l'app lo scarica da sola (compare un avviso). In Impostazioni > *Catalogo esercizi* puoi scaricarlo o aggiornarlo a mano.
+- **Lingua**: nomi e istruzioni sono in inglese. Gruppi muscolari e attrezzi sono in italiano. La ricerca funziona anche con le parole inglesi.
+- **Foto**: si caricano da internet quando premi *Info* (o ⓘ) su un esercizio. Quelle già viste restano disponibili anche offline.
+- **Video**: il pulsante *Guarda i video su YouTube* apre su YouTube la ricerca dei video di quell'esercizio. Serve internet.
+- **Sincronizzazione**: gli esercizi del catalogo, come quelli di serie, non vanno nel cloud: ogni dispositivo li scarica da solo. Le tue schede e gli allenamenti con questi esercizi si sincronizzano normalmente.
+- Il catalogo non entra nel backup e non viene cancellato da *Cancella i dati*.
+
+## 9. Controllo finale
 
 - [ ] L'app si apre su `http://localhost:8000` senza errori
 - [ ] Accesso via email e stato "Sincronizzato"
@@ -94,5 +106,6 @@ Dopo l'installazione si apre in una finestra propria e funziona anche senza rete
 - [ ] Spengo il Wi-Fi e ricarico: l'app si apre, compare "Offline"
 - [ ] Riaccendo la rete: i dati si sincronizzano
 - [ ] Esporta backup funziona
+- [ ] Esercizi mostra più di 60 voci; *Info* apre foto, istruzioni e il link a YouTube
 - [ ] Impostazioni mostra "Installa app" (su https) e la versione
 - [ ] Su un secondo dispositivo, dopo l'accesso, compaiono gli stessi dati

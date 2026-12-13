@@ -307,6 +307,16 @@ export async function getStats() {
 // Caricamento iniziale degli esercizi
 // ---------------------------------------------------------------------------
 
+/**
+ * Salva gli esercizi del catalogo scaricato. Come quelli di serie NON sono "personalizzati":
+ * restano solo su questo dispositivo (dirty=0) e non vengono mai inviati al cloud.
+ */
+export async function saveCatalog(records) {
+  await withStore('exercises', 'readwrite', async (s) => {
+    for (const rec of records) await reqToPromise(s.put(rec));
+  });
+}
+
 /** Al primo avvio (o quando SEED_VERSION aumenta) carica l'elenco di esercizi di serie. */
 export async function seedIfNeeded() {
   const done = await getMeta('seedVersion');

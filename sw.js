@@ -25,6 +25,7 @@ const PRECACHE = [
   './version.js',
   './css/style.css',
   './icons/icon.svg',
+  './icons/logo-mark.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -32,6 +33,7 @@ const PRECACHE = [
   './js/app.js',
   './js/auth.js',
   './js/backup.js',
+  './js/catalog.js',
   './js/data.js',
   './js/db.js',
   './js/pwa.js',
@@ -40,6 +42,7 @@ const PRECACHE = [
   './js/syncLabels.js',
   './js/ui.js',
   './js/utils.js',
+  './js/views/exerciseInfo.js',
   './js/views/exercises.js',
   './js/views/history.js',
   './js/views/home.js',
@@ -54,6 +57,12 @@ const PRECACHE = [
 
 // Letto dall'utente e modificabile: non deve bloccare l'installazione se manca.
 const CONFIG = './js/config.js';
+
+// Foto degli esercizi: si prendono da internet la prima volta e poi si tengono in memoria
+// (in una cache a parte, che non viene cancellata quando l'app si aggiorna).
+const IMG_CACHE = 'cosimik-img-v1';
+const IMG_HOST = 'https://raw.githubusercontent.com';
+const IMG_PATH = '/yuhonas/free-exercise-db/';
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -83,6 +92,11 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  // Foto degli esercizi (unico sito esterno che si mette in cache)
+  if (url.origin === IMG_HOST && url.pathname.startsWith(IMG_PATH) && request.destination === 'image') {
+    event.respondWith(imageCacheFirst(request));
+    return;
+  }
   if (url.origin !== self.location.origin) return; // Supabase e altri siti: solo rete
 
   // config.js: prima la rete, in mancanza la copia salvata
@@ -110,6 +124,16 @@ async function cacheFirst(request) {
     const cache = await caches.open(CACHE);
     cache.put(request, response.clone());
   }
+  return response;
+}
+
+async function imageCacheFirst(request) {
+  const cache = await caches.open(IMG_CACHE);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  // Solo risposte complete e leggibili (CORS): quelle "opache" occuperebbero molto spazio
+  if (response.ok && response.type === 'cors') cache.put(request, response.clone());
   return response;
 }
 
